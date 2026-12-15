@@ -1,0 +1,28 @@
+{
+  "name": "novato-arcade",
+  "version": "0.0.1",
+  "description": "lista de videojuegos",
+  "license": "ISC",
+  "author": "Novato",
+  "type": "commonjs",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": " nodemon index.js",
+    "build:ui": "cd ../front && npm run build && cd ../back && shx rm -rf dist && shx cp -r ../front/dist ./dist"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.5"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.17.0",
+    "nodemon": "^3.1.14",
+    "shx": "^0.4.0"
+  }
+}
