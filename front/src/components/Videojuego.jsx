@@ -1,3 +1,5 @@
+import videojuegosService from "../services/videojuegos"
+
 const ESTILOS_RANGO = {
   S: "bg-amber-400 text-slate-900",
   A: "bg-red-400 text-slate-950",
@@ -6,8 +8,7 @@ const ESTILOS_RANGO = {
   D: "bg-gray-400 text-slate-950",
 };
 
-
-const Videojuego = ({ nombre, rango,setNombre,setRango,setVideojuegos,videojuegos}) => {
+const Videojuego = ({ nombre, rango,setNombre,setRango,setVideojuegos,videojuegos,id}) => {
   const colorRango = ESTILOS_RANGO[rango];
 
   const editar = () => {
@@ -17,8 +18,12 @@ const Videojuego = ({ nombre, rango,setNombre,setRango,setVideojuegos,videojuego
 
   const borrar = () => {
     if (window.confirm(`¿Quieres eliminar ${nombre}?`)) {
-      const newVideojuegos = videojuegos.filter(videojuego => videojuego.nombre !== nombre)
-      setVideojuegos(newVideojuegos) 
+      const borrarVideojuego = async () => {
+        await videojuegosService.remove(id)
+        setVideojuegos(videojuegos.filter(videojuego => videojuego.id !== id))
+      }
+
+      borrarVideojuego()
     }
   }
   

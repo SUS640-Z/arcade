@@ -1,4 +1,5 @@
 import { useState } from "react";
+import videojuegosService from "../services/videojuegos";
 
 const Formulario = ({
   videojuegos,
@@ -8,39 +9,51 @@ const Formulario = ({
   setNombre,
   setRango,
 }) => {
-  
-  const [error, setError] = useState(false)
-  const [mensajeError,setMensajeError] = useState(false)
+  const [error, setError] = useState(false);
+  const [mensajeError, setMensajeError] = useState(false);
 
-  const addVideojuego = (e) => {
+  const addVideojuego = async (e) => {
     e.preventDefault();
 
-    if (nombre !== "") {
-      setError(false)
-      const isNew = !videojuegos.some(
-        (videojuego) => videojuego.nombre === nombre,
-      );
+    if (nombre.trim() === "") {
+      setError(true);
+      setMensajeError("No puedes añadir videojuegos sin nombre");
+      return;
+    }
 
-      if (isNew) {
-        const videojuego = {
-          id: videojuegos.length,
-          nombre: nombre,
-          rango: rango,
-        };
+    setError(false);
+    const videojuegoData = videojuegos.find(
+      (videojuego) => videojuego.nombre === nombre,
+    );
 
-        const newVideojuegos = videojuegos.concat(videojuego);
-        setVideojuegos(newVideojuegos);
+    if (!videojuegoData) {
+      try {
+        const nuevoVideojuego = await videojuegosService.create({
+          nombre,
+          rango,
+        });
+        setVideojuegos(videojuegos.concat(nuevoVideojuego));
         setNombre("");
         setRango("D");
-      } else {
-        const newVideojuegos = videojuegos.map(videojuego => videojuego.nombre !== nombre ? videojuego : { nombre, rango })
-        setVideojuegos(newVideojuegos)
-        setNombre("")
-        setRango("D")
+      } catch (falla) {
+        console.log(falla);
       }
     } else {
-      setError(true)
-      setMensajeError("No puedes añadir videojuegos sin nombre")
+      try {
+        const datosActualizados = { nombre, rango };
+        await videojuegosService.edit(videojuegoData.id, datosActualizados);
+        setVideojuegos(
+          videojuegos.map((videojuego) =>
+            videojuego.id !== videojuegoData.id
+              ? videojuego
+              : { ...videojuego, ...datosActualizados },
+          ),
+        );
+        setNombre("");
+        setRango("D");
+      } catch (falla) {
+        console.log(falla);
+      }
     }
   };
 

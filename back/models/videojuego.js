@@ -18,4 +18,4 @@ videojuegoSchema.set('toJSON', {
   }
 })
 
-module.exports = mongoose.model("Contacto", contactoSchema);
+module.exports = mongoose.model("Videojuego", videojuegoSchema);

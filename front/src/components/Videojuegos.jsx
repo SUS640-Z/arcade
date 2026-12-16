@@ -16,6 +16,7 @@ const Videojuegos = ({ videojuegos,setRango,setNombre,setVideojuegos}) => (
           rango={videojuego.rango}
           nombre={videojuego.nombre}
           key={videojuego.id}
+          id={videojuego.id}
           setNombre={setNombre}
           setRango={setRango}
         />
