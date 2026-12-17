@@ -3,6 +3,8 @@ const express = require("express");
 const app = express();
 const cors = require("cors");
 const videojuegosRouter = require("./controllers/videojuegos.js");
+const usuariosRouter = require("./controllers/usuarios.js");
+const iniciarSesionRouter = require("./controllers/iniciarSesion.js");
 const middleware = require("./utils/middleware");
 const logger = require("./utils/logger");
 const mongoose = require("mongoose");
@@ -35,5 +37,11 @@ app.use(express.json());
 //Imprime en consola el tipo de solicitud, contenido
 app.use(middleware.requestLogger);
 app.use("/api/videojuegos", videojuegosRouter);
+app.use("/api/usuarios", usuariosRouter);
+app.use("/api/iniciarSesion", iniciarSesionRouter);
+
+
+app.use(middleware.dirreccionDesconocida);
+app.use(middleware.manejadorErrores)
 
 module.exports = app

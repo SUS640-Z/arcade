@@ -1,7 +1,16 @@
 const videojuegosRouter = require("express").Router();
 const Videojuego = require("../models/videojuego");
+const Usuario = require("../models/usuario");
+const jwt = require("jsonwebtoken");
+const config = require("../utils/config");
 
-
+const getTokenFrom = (peticion) => {
+  const autorizacion = peticion.get("authorization");
+  if (autorizacion && autorizacion.startsWith("Bearer ")) {
+    return autorizacion.replace("Bearer ", "");
+  }
+  return null;
+};
 
 videojuegosRouter.get("/", async (solicitud, respuesta) => {
   const videojuegos = await Videojuego.find({});
@@ -20,6 +29,13 @@ videojuegosRouter.get("/:id", async (solicitud, respuesta) => {
 
 videojuegosRouter.post("/", async (solicitud, respuesta) => {
   const { nombre, rango } = solicitud.body;
+
+  const tokenDecodificado = jwt.verify(getTokenFrom(solicitud), config.SECRET);
+  if (!tokenDecodificado.id) {
+    return respuesta.status(401).json({ error: "Token Invalido" });
+  }
+
+  const usuario = await Usuario.findById(tokenDecodificado.id);
 
   if (!nombre || !rango) {
     return respuesta.status(400).json({ error: "Falta nombre o rango" });
@@ -44,10 +60,13 @@ videojuegosRouter.post("/", async (solicitud, respuesta) => {
   const videojuego = new Videojuego({
     nombre,
     rango,
+    usuario: usuario.id,
   });
 
-  const guardado = await videojuego.save();
-  respuesta.status(201).json(guardado);
+  const videojuegoGuardado = await videojuego.save();
+  usuario.videojuegos = usuario.videojuegos.concat(videojuegoGuardado._id);
+  await usuario.save();
+  respuesta.status(201).json(videojuegoGuardado);
 });
 
 videojuegosRouter.delete("/:id", async (solicitud, respuesta) => {
@@ -67,7 +86,6 @@ videojuegosRouter.put("/:id", async (solicitud, respuesta) => {
   ) {
     return respuesta.status(409).json({ error: "No se acepta este rango" });
   }
-  
 
   const videojuego = {
     nombre,
@@ -75,10 +93,14 @@ videojuegosRouter.put("/:id", async (solicitud, respuesta) => {
   };
 
   try {
-    const videojuegoActualizado = await Videojuego.findByIdAndUpdate(solicitud.params.id, videojuego, { new: true })
-    respuesta.json(videojuegoActualizado)
+    const videojuegoActualizado = await Videojuego.findByIdAndUpdate(
+      solicitud.params.id,
+      videojuego,
+      { new: true },
+    );
+    respuesta.json(videojuegoActualizado);
   } catch (error) {
-    next(error)
+    next(error);
   }
 });
 

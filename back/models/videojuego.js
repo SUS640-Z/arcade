@@ -7,6 +7,7 @@ const videojuegoSchema = new mongoose.Schema({
     minLength: 3,
   },
   rango: String,
+  usuario: String,
 });
 
 
