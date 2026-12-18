@@ -11,8 +11,8 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
-postman/
-.postman/
 
 .DS_Store
 Thumbs.db
+
+coverage/

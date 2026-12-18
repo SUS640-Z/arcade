@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 function App() {
   const [videojuegos, setVideojuegos] = useState([]);
 
+  const [verLogin, setVerLogin] = useState(false);
+
   const llamarVideojuegos = async () => {
     const respuesta = await videojuegosService.getAll();
-    console.log(respuesta);
     setVideojuegos(respuesta);
   };
 
@@ -18,8 +19,18 @@ function App() {
 
   return (
     <>
-      <Header titulo="Novato Arcade" estado="En linea"></Header>
-      <Main videojuegos={videojuegos} setVideojuegos={setVideojuegos} />
+      <Header
+        verLogin={verLogin}
+        setVerLogin={setVerLogin}
+        titulo="Novato Arcade"
+        boton="Iniciar Sesion"
+      ></Header>
+      <Main
+        verLogin={verLogin}
+        setVerLogin={setVerLogin}
+        videojuegos={videojuegos}
+        setVideojuegos={setVideojuegos}
+      />
     </>
   );
 }
